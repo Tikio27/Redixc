@@ -4,30 +4,62 @@
 
 ## 1. Voz en off (siempre la misma)
 
+### Voz oficial: Google AI Studio (Gemini TTS), voz **Sadachbia**
+
+Desde diciembre de 2026 esta es la voz de todos los videos de REDIXC (la usó por primera vez el video del Sorteo de Navidad 2026).
+
 | Parámetro | Valor |
 |---|---|
-| Motor | Kokoro TTS v1.0 (paquete Python `kokoro-onnx`), funciona sin internet |
-| Voz | **`em_alex`** (masculina, español) |
-| Idioma | `lang="es"` |
+| Herramienta | Google AI Studio → **Generate speech** (Gemini TTS) |
+| Voz | **Sadachbia** |
+| Salida | WAV, 24 kHz, mono |
+
+**Instrucciones de estilo (copiar tal cual):**
+
+```text
+Voz masculina adulta, cálida, amable y alegre, con acento mexicano neutro. Tono festivo navideño, cercano y positivo, como un anuncio amistoso para clientes de un proveedor de internet. Ritmo moderado y claro, con énfasis en las fechas, en los premios y en la palabra "gratis". Haz una pausa breve entre cada párrafo. Pronuncia "Redixc" como "RÉ-dixk" y "Botanet" como "bo-ta-NET".
+```
+
+Adapta solo lo que dependa del tema del video (por ejemplo "tono festivo navideño", "énfasis en los premios"); lo demás (voz, acento, calidez, ritmo, pronunciación) no cambia.
+
+**Cómo generarla:**
+1. Escribe el texto con **un párrafo por escena**, separados por una línea en blanco.
+2. Genera **todo el texto en una sola petición** (la cuota gratuita es de unas 10 peticiones al día).
+3. Para montarlo, corta el audio en las pausas entre párrafos
+   (`ffmpeg -af silencedetect=noise=-40dB:d=0.35`) y coloca cada parte en su escena.
+   Las pausas cortas (`d=0.15`) marcan las frases dentro de un párrafo y sirven para sincronizar las animaciones.
+
+Por API: la clave de AI Studio debe enviarse en el encabezado `x-goog-api-key` para usar el modelo nativo y todas las voces (incluida Sadachbia). Con `Authorization: Bearer` solo funciona el endpoint compatible con OpenAI y únicamente con 8 voces.
+
+### Voz de respaldo (sin internet): Kokoro `em_alex`
+
+Úsala solo si no se puede usar Gemini.
+
+| Parámetro | Valor |
+|---|---|
+| Motor | Kokoro TTS v1.0 (paquete Python `kokoro-onnx`) |
+| Voz | `em_alex` (masculina, español) |
+| Idioma | **`lang="es-419"`** (español latinoamericano). Con `lang="es"` pronuncia la "c" y la "z" como en España ("feliθes", "diθiembre"). |
 | Velocidad | `speed=1.0` |
 | Modelo | `kokoro-v1.0.onnx` y `voices-v1.0.bin` |
 | Descarga del modelo | `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx` y `.../voices-v1.0.bin` |
 
 Instalación: `pip install kokoro-onnx soundfile scipy`
 
+Con Kokoro: escribe "antigüedad" como "antigwedad" y no pongas comas dentro de las fechas ("veinte de diciembre").
+
 ### Estilo del texto
 - Tono cercano, amable y positivo: un recordatorio, nunca un regaño.
 - Háblale al cliente de "tú" ("te recordamos", "tu pago", "tu servicio").
 - Frases cortas, de 2 a 7 segundos cada una. Genera una frase por escena.
-- Usa comas para marcar pausas naturales (por ejemplo: "es el día ocho, de cada mes").
+- Usa comas para marcar pausas naturales, pero nunca dentro de una fecha (escribe "el veinte de diciembre", no "el veinte, de diciembre").
 - Escribe los números con letra ("ocho", no "8").
 
 ### Pronunciación fija
-- Para que la voz diga bien el sitio web, escribe **redixc.net** como **"rédix ce, punto net"**.
-- Cierre habitual: "Visita nuestra página: rédix ce, punto net."
-
-### Si se usa otra herramienta (ElevenLabs, etc.)
-> Voz masculina adulta, cálida y amable, acento mexicano neutro. Tono cercano y positivo, como un recordatorio amistoso, no un regaño. Ritmo moderado y claro, con énfasis en fechas y en "a tiempo".
+- Redixc se pronuncia **"RÉ-dixk"**; Botanet, **"bo-ta-NET"**.
+- Con Gemini (Sadachbia): escribe "Redixc" y "redixc punto net" en el texto; las instrucciones de estilo ya indican la pronunciación.
+- Con Kokoro: escribe **"rédix ce, punto net"** para el sitio web.
+- Cierre habitual: "Visita nuestra página: redixc punto net."
 
 ## 2. Música de fondo
 - La música se genera con código, así que no tiene problemas de derechos de autor. El script es `tts/mix.py`.
